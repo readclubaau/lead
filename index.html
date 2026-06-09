@@ -1,0 +1,537 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>بنك أسئلة القيادة والمسؤولية المجتمعية - شامل ومتجدد</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Segoe UI', Tahoma, Arial, sans-serif;
+      background: linear-gradient(135deg, #1a237e 0%, #283593 50%, #1565c0 100%);
+      min-height: 100vh;
+      padding: 30px 15px;
+      color: #222;
+    }
+
+    h1 {
+      text-align: center;
+      color: #fff;
+      font-size: 1.7rem;
+      margin-bottom: 8px;
+      text-shadow: 0 2px 8px rgba(0,0,0,0.3);
+    }
+
+    .subtitle {
+      text-align: center;
+      color: #c5cae9;
+      font-size: 1rem;
+      margin-bottom: 28px;
+    }
+
+    /* ---- Controls ---- */
+    .controls {
+      display: flex;
+      justify-content: center;
+      gap: 12px;
+      margin-bottom: 28px;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      padding: 10px 24px;
+      border: none;
+      border-radius: 30px;
+      font-size: 0.95rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .btn-primary   { background: #ffd600; color: #1a237e; }
+    .btn-secondary { background: #fff;    color: #1a237e; }
+    .btn-success   { background: #43a047; color: #fff;    }
+    .btn-danger    { background: #e53935; color: #fff;    }
+    .btn:hover { transform: translateY(-2px); box-shadow: 0 4px 14px rgba(0,0,0,0.25); }
+
+    /* ---- Progress ---- */
+    .progress-bar-wrap {
+      max-width: 820px;
+      margin: 0 auto 22px;
+      background: rgba(255,255,255,0.2);
+      border-radius: 20px;
+      height: 10px;
+      overflow: hidden;
+    }
+    .progress-bar-fill {
+      height: 100%;
+      background: #ffd600;
+      border-radius: 20px;
+      transition: width 0.4s ease;
+    }
+    .progress-text {
+      text-align: center;
+      color: #c5cae9;
+      font-size: 0.85rem;
+      margin-bottom: 20px;
+    }
+
+    /* ---- Question Card ---- */
+    .question-card {
+      background: #fff;
+      border-radius: 16px;
+      padding: 24px 28px;
+      max-width: 820px;
+      margin: 0 auto 20px;
+      box-shadow: 0 8px 32px rgba(0,0,0,0.18);
+      transition: transform 0.15s;
+      position: relative;
+    }
+    .question-card:hover { transform: translateY(-2px); }
+
+    .question-number {
+      display: inline-block;
+      background: #1a237e;
+      color: #ffd600;
+      font-weight: 800;
+      font-size: 0.85rem;
+      padding: 4px 14px;
+      border-radius: 20px;
+      margin-bottom: 12px;
+    }
+
+    .question-text {
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: #1a237e;
+      margin-bottom: 18px;
+      line-height: 1.7;
+    }
+
+    /* ---- Options ---- */
+    .options { list-style: none; }
+
+    .option {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 16px;
+      border-radius: 10px;
+      margin-bottom: 9px;
+      border: 2px solid #e0e0e0;
+      cursor: pointer;
+      transition: all 0.2s;
+      font-size: 1rem;
+    }
+    .option:hover { border-color: #1a237e; background: #e8eaf6; }
+
+    .option-letter {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      background: #e8eaf6;
+      font-weight: 700;
+      font-size: 0.9rem;
+      color: #1a237e;
+      flex-shrink: 0;
+    }
+
+    /* ---- Answer revealed states ---- */
+    .option.correct {
+      background: #e8f5e9 !important;
+      border-color: #43a047 !important;
+    }
+    .option.correct .option-letter { background: #43a047; color: #fff; }
+
+    .option.wrong {
+      background: #ffebee !important;
+      border-color: #e53935 !important;
+    }
+    .option.wrong .option-letter { background: #e53935; color: #fff; }
+
+    /* ---- Answer badge ---- */
+    .answer-badge {
+      display: none;
+      margin-top: 14px;
+      padding: 10px 16px;
+      border-radius: 10px;
+      font-weight: 700;
+      font-size: 0.95rem;
+    }
+    .answer-badge.show { display: flex; align-items: center; gap: 8px; }
+    .answer-badge.correct-badge { background: #e8f5e9; color: #2e7d32; border: 1.5px solid #43a047; }
+    .answer-badge.wrong-badge   { background: #ffebee; color: #c62828; border: 1.5px solid #e53935; }
+    .answer-badge.reveal-badge  { background: #e3f2fd; color: #1565c0; border: 1.5px solid #1e88e5; }
+
+    /* ---- Show Answer Button ---- */
+    .show-answer-btn {
+      margin-top: 12px;
+      padding: 7px 18px;
+      background: #e3f2fd;
+      color: #1565c0;
+      border: 1.5px solid #1e88e5;
+      border-radius: 8px;
+      font-size: 0.88rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+    .show-answer-btn:hover { background: #bbdefb; }
+
+    /* ---- Summary ---- */
+    #summary {
+      display: none;
+      background: #fff;
+      border-radius: 16px;
+      padding: 36px 32px;
+      max-width: 820px;
+      margin: 0 auto;
+      text-align: center;
+      box-shadow: 0 8px 32px rgba(0,0,0,0.18);
+    }
+    #summary h2 { color: #1a237e; font-size: 1.6rem; margin-bottom: 10px; }
+    .score-circle {
+      width: 120px; height: 120px;
+      border-radius: 50%;
+      background: linear-gradient(135deg,#1a237e,#1565c0);
+      display: flex; flex-direction: column;
+      align-items: center; justify-content: center;
+      margin: 20px auto;
+      color: #fff;
+      font-size: 2rem; font-weight: 800;
+      box-shadow: 0 4px 20px rgba(21,101,192,0.4);
+    }
+    .score-circle span { font-size: 0.8rem; font-weight: 400; }
+
+    .mode-toggle {
+      display: flex;
+      justify-content: center;
+      gap: 0;
+      margin-bottom: 28px;
+      background: rgba(255,255,255,0.15);
+      border-radius: 30px;
+      padding: 4px;
+      max-width: 400px;
+      margin: 0 auto 28px;
+    }
+    .mode-btn {
+      flex: 1;
+      padding: 9px 20px;
+      border: none;
+      border-radius: 26px;
+      font-size: 0.9rem;
+      font-weight: 700;
+      cursor: pointer;
+      background: transparent;
+      color: #c5cae9;
+      transition: all 0.2s;
+    }
+    .mode-btn.active { background: #ffd600; color: #1a237e; }
+  </style>
+</head>
+<body>
+
+<h1>📚 القيادة والمسؤولية المجتمعية</h1>
+<p class="subtitle">50+ سؤالاً مع الإجابات الصحيحة – مراجعة نهائية شاملة حسب المحاضرات</p>
+
+<div class="mode-toggle">
+  <button class="mode-btn active" id="modeStudy" onclick="setMode('study')">📖 مراجعة</button>
+  <button class="mode-btn" id="modeQuiz" onclick="setMode('quiz')">✏️ اختبار</button>
+</div>
+
+<div class="controls">
+  <button class="btn btn-primary"   onclick="showAllAnswers()">🔍 إظهار كل الإجابات</button>
+  <button class="btn btn-secondary" onclick="hideAllAnswers()">🙈 إخفاء الإجابات</button>
+  <button class="btn btn-success"   onclick="checkAll()">✅ تصحيح الكل</button>
+  <button class="btn btn-danger"    onclick="resetAll()">🔄 إعادة تعيين</button>
+</div>
+
+<div class="progress-bar-wrap">
+  <div class="progress-bar-fill" id="progressFill" style="width:0%"></div>
+</div>
+<p class="progress-text" id="progressText">0 / 50 تم الإجابة عليها</p>
+
+<div id="questionsContainer"></div>
+<div id="summary">
+  <h2>🎉 نتيجة الاختبار</h2>
+  <div class="score-circle" id="scoreCircle">
+    <div id="scoreNum">0/50</div>
+    <span id="scorePct">0%</span>
+  </div>
+  <p id="scoreMsg" style="color:#555;margin-top:10px;font-size:1.1rem;"></p>
+  <button class="btn btn-primary" style="margin-top:20px;" onclick="resetAll()">🔄 إعادة المحاولة</button>
+</div>
+
+<script>
+// ================================================================
+// الأسئلة مع الإجابات الصحيحة (مستخلصة من جميع ملفات المحاضرات)
+// المادة: القيادة والمسؤولية المجتمعية - د. عبدالله أبو الغنم
+// ================================================================
+const questions = [
+  // 1-5 مفاهيم أساسية / إدارة
+  { n: 1, q: "ما الفرق بين التغير والتغيير وفقاً للمحاضرات؟", opts: ["التغير جهد مقصود، التغيير طبيعي", "التغير حركة طبيعية غير مقصودة، التغيير جهد مقصود لإحداث شيء جديد", "التغير والتغيير مفهومان متطابقان", "التغير خاص بالأفراد، التغيير خاص بالمؤسسات"], ans: 1 },
+  { n: 2, q: "من أول من وضع مبادئ الجودة الشاملة؟", opts: ["بيتر دراكر", "إدوارد ديمنغ", "فريدريك تايلور", "جورج بولز"], ans: 1 },
+  { n: 3, q: "تتكون الإدارة من عدة وظائف أساسية، هي: التخطيط، التنظيم، التنسيق، التوجيه و ...", opts: ["التفويض", "الرقابة", "المشاركة", "التحفيز"], ans: 1 },
+  { n: 4, q: "ما المقصود بـ 'تحدي الوضع الراهن' في المؤسسة؟", opts: ["الحفاظ على الهيكل الحالي", "إحداث تجديدات وأوضاع جديدة في مجالات المؤسسة كافة", "تطبيق القوانين بصرامة", "تقليل عدد العاملين"], ans: 1 },
+  { n: 5, q: "أي من التالي يعد مستوى من مستويات الخدمة (حسب الجودة الشاملة)؟", opts: ["مستوى متوسط عادي", "المستوى المأمول", "مستوى بدائي", "مستوى مؤسسي"], ans: 1 },
+  
+  // 6-10 إدارة التغيير – مقاومة التغيير
+  { n: 6, q: "ما هي المرحلة الأولى في تطور مقاومة التغيير؟", opts: ["الاستياء والغضب", "اللامبالاة", "الرفض الشديد", "القبول"], ans: 2 },
+  { n: 7, q: "أي السلوكات التالية يستخدمها المدير المتسلط (الأوتوقراطي) لإنجاح التغيير؟", opts: ["التفاوض والدعم", "الاستيضاح والاستماع", "إصدار الأوامر والتعليمات والنقد", "توزيع القيادة"], ans: 2 },
+  { n: 8, q: "المدير الديمقراطي يمارس لإنجاح التغيير سلوكيات مثل:", opts: ["التوجيه المباشر", "الدعم والمساندة والتفاوض", "العقوبات الصارمة", "الإهمال"], ans: 1 },
+  { n: 9, q: "المدير الخادم (الخدمي) في إدارة التغيير يمارس:", opts: ["الأوامر والتوجيهات", "الاستيضاح، التشجيع، والاستماع", "المراقبة اللصيقة", "اللامبالاة"], ans: 1 },
+  { n: 10, q: "من أسباب مقاومة العاملين للتغيير:", opts: ["زيادة رواتبهم", "تهديد مصالحهم وأساليبهم المعتادة", "تحسين بيئة العمل", "توفير التدريب"], ans: 1 },
+  
+  // 11-15 القيادة الخدمية
+  { n: 11, q: "ما جوهر القيادة الخدمية (Servant Leadership)؟", opts: ["التركيز على الأرباح أولاً", "القائد يخدم العاملين والمجتمع، وجميع المؤسسات خدمية", "السلطة المطلقة للمدير", "إلغاء المشاركة"], ans: 1 },
+  { n: 12, q: "أي المهارات التالية من مهارات القائد الخدمي الأساسية؟", opts: ["التشدد في التطبيق", "المبادرة، امتلاك رؤية ورسالة، ترتيب الأولويات", "العمل المنفرد", "إصدار القرارات دون نقاش"], ans: 1 },
+  { n: 13, q: "أسلوب حل المشكلات الذي يعتمده القائد الخدمي هو:", opts: ["رابح – خاسر", "خاسر – رابح", "خاسر – خاسر", "رابح – رابح"], ans: 3 },
+  { n: 14, q: "من شروط التغذية الراجعة الإيجابية (Feedback) وفق القائد الخادم:", opts: ["أن تكون حكمية", "أن تركز على الشخص وليس السلوك", "أن تكون وصفية، مستقبلية، وتتجنب كلمة 'لكن'", "أن تستخدم 'لكن' باستمرار"], ans: 2 },
+  { n: 15, q: "أي من الآتي يعد نمط اتصال للمدير الحازم (القائد الخادم)؟", opts: ["عدواني", "سلبي لا يتصل", "حازم بأسلوب رابح-رابح ولغة جسد هادئة", "متسلط يعاقب"], ans: 2 },
+  
+  // 16-20 المسؤولية الاجتماعية – المواطنة – هرم ماسلو
+  { n: 16, q: "المواطنة تعني وفق الدستور الأردني:", opts: ["حقوق المواطن محدودة بالجنس", "تمتع كل مواطن بحقوقه كاملة دون تمييز حسب الجنس والدين والعرق", "التمييز بين الأردنيين", "إبعاد المواطن عن وطنه"], ans: 1 },
+  { n: 17, q: "في هرم ماسلو، أي حاجة تأتي بعد إشباع الحاجات الفيزيولوجية مباشرة؟", opts: ["الحاجة إلى الحب والتقدير", "الحاجة إلى الأمن", "الحاجة إلى إثبات الذات", "الحاجة إلى الانتماء"], ans: 1 },
+  { n: 18, q: "أعلى مستوى في هرم ماسلو هو:", opts: ["الحاجة إلى الانتماء", "الحاجة إلى الأمن", "الحاجة إلى إثبات الذات (تحقيق الذات)", "الحاجات الفيزيولوجية"], ans: 2 },
+  { n: 19, q: "المسؤولية الاجتماعية للمؤسسة تعني:", opts: ["تقديم عمل غير صحيح بأسلوب صحيح", "التزام المؤسسة بتقديم العمل الصحيح بأسلوب صحيح وخدمة المجتمع", "التركيز على الأرباح فقط", "إهمال المجتمع"], ans: 1 },
+  { n: 20, q: "أي مما يلي يعد نموذجاً للمسؤولية الأخلاقية والقانونية الكاملة للمؤسسة؟", opts: ["عمل غير صحيح بأسلوب صحيح", "عمل صحيح بأسلوب غير صحيح", "عمل صحيح بأسلوب صحيح", "عمل غير صحيح بأسلوب غير صحيح"], ans: 2 },
+  
+  // 21-25 الأنماط الإدارية – موقفية / تحويلية
+  { n: 21, q: "القيادة الموقفية (Situational Leadership) تعتمد على أربعة عناصر، هي: سمات القائد، سمات العاملين، بيئة العمل، و...", opts: ["الوقت", "المكافآت", "طبيعة المهمة", "القوانين"], ans: 2 },
+  { n: 22, q: "القائد الموقفي يختلف عن القائد غير الموقفي بأنه:", opts: ["ثابت لا يتغير", "مرن يغير أسلوبه حسب متطلبات الموقف", "يستخدم السلطة فقط", "لا يهتم بالعاملين"], ans: 1 },
+  { n: 23, q: "من مهارات القائد الموقفي الأساسية:", opts: ["الجمود", "سرعة اتخاذ القرار، المبادرة، المرونة، التفويض", "إهمال الأزمات", "السلوك العدواني"], ans: 1 },
+  { n: 24, q: "نظرية 'الرجل العظيم' ترى أن القيادة:", opts: ["مهارات مكتسبة", "موهبة فطرية تولد مع الشخص", "نتيجة التدريب فقط", "تعتمد على الشهادة"], ans: 1 },
+  { n: 25, q: "نظرية 'القائد المصنوع' تؤكد أن:", opts: ["القيادة لا تُتعلم", "القيادة مجموعة مهارات يمكن تعلمها وتطويرها", "القيادة توراثية", "فقط أصحاب المناصب قادة"], ans: 1 },
+  
+  // 26-30 الإدارة في الإسلام / مفاهيم إدارية
+  { n: 26, q: "من أبرز مبادئ الإدارة في الإسلام:", opts: ["الاستبداد", "الشورى، العدل، الأمانة، إتقان العمل", "الفردية", "إهمال المسؤولية"], ans: 1 },
+  { n: 27, q: "قال ﷺ: 'كلكم راع وكلكم مسؤول عن رعيته' يدل على مبدأ:", opts: ["عدم المحاسبة", "المسؤولية المجتمعية والأخلاقية", "ترك العمل", "اللامبالاة"], ans: 1 },
+  { n: 28, q: "الفرق بين السلطة الإدارية والقوة الإدارية:", opts: ["السلطة قدرة، القوة حق رسمي", "السلطة حق رسمي من كتاب التعيين، القوة قدرة على ممارسة السلطة", "لا فرق", "السلطة للعاملين والقوة للمدير"], ans: 1 },
+  { n: 29, q: "تفويض السلطة يعني:", opts: ["التنازل عن المسؤولية كاملة", "إعطاء المدير جزءاً من سلطته لمساعديه مع بقاء المسؤولية", "فصل الموظفين", "إلغاء الرقابة"], ans: 1 },
+  { n: 30, q: "أي من العبارات تعبر عن العلاقة بين الرئاسة والقيادة؟", opts: ["الرئاسة هي نفس القيادة", "الرئاسة وظيفة رسمية وسلطة قانونية، والقيادة تأثير شخصي غير رسمي", "القيادة أهم من الرئاسة دائماً", "الرئيس لا يمكن أن يكون قائداً"], ans: 1 },
+  
+  // 31-35 القيادة التحويلية والابتكار
+  { n: 31, q: "من هو أول من ذكر مفهوم القيادة التحويلية (Transformational Leadership)؟", opts: ["إدوارد ديمنغ", "جورج بونز", "بيتر دراكر", "ماسلو"], ans: 1 },
+  { n: 32, q: "القيادة التحويلية تهدف إلى:", opts: ["الحفاظ على الاستقرار فقط", "تطوير المؤسسة بشكل مستمر وتجديد رؤيتها وأهدافها", "الجمود الإداري", "إلغاء التغيير"], ans: 1 },
+  { n: 33, q: "من مهارات القائد التحويلي تشجيع الابتكار والإبداع وذلك من خلال:", opts: ["معاقبة المخطئين", "إثارة العاملين للخروج عن روتين العمل والسماح بالتجريب", "منع التجريب", "التمسك الصارم باللوائح"], ans: 1 },
+  { n: 34, q: "القائد التحويلي يهتم بـ 'العناية بمشاعر العاملين' من خلال:", opts: ["تجاهل مشاعرهم", "مراعاة المشاعر، تشجيع التعبير الحر، إقامة احتفالات وتوجيه كتب شكر", "العقاب النفسي", "إشعارهم بعدم الأهمية"], ans: 1 },
+  { n: 35, q: "إدارة التغيير بحسب القائد التحويلي تتطلب:", opts: ["مفاجأة العاملين بالقرارات", "التمهيد للتغيير، شرحه، تشكيل فريق، متابعة وتقييم", "إلغاء خطط التغيير", "التخويف"], ans: 1 },
+  
+  // 36-40 التفويض، اللامركزية، الإدارة العلمية
+  { n: 36, q: "متى يلجأ المدير إلى تفويض السلطة؟", opts: ["عند صغر حجم المؤسسة", "عند اتساع المهام وكبر حجم المؤسسة أو إذا كانت فلسفته ديمقراطية", "عندما يريد إهمال العمل", "عندما لا يثق بأحد"], ans: 1 },
+  { n: 37, q: "مؤسس الإدارة العلمية هو:", opts: ["هنري فايول", "ماكس فيبر", "فريدريك تايلور", "إلتون مايو"], ans: 2 },
+  { n: 38, q: "المدير البيروقراطي يفرض على الموظفين نظاماً:", opts: ["هرمياً تسلسلياً", "غير مباشر", "مرناً", "ديمقراطياً"], ans: 0 },
+  { n: 39, q: "الإدارة اللامركزية تحقق توفيراً في الوقت والجهد من خلال:", opts: ["احتفاظ المدير بكل الصلاحيات", "مشاركة العاملين في اتخاذ القرار وحقهم في إبداء الرأي", "إلغاء الاجتماعات", "الرقابة المشددة"], ans: 1 },
+  { n: 40, q: "المدير الذي لا يتدخل في شؤون العاملين ولا شؤون العمل يسمى مديراً:", opts: ["ديمقراطياً", "سالياً (سائباً أو ضعيفاً)", "تحويلياً", "خادماً"], ans: 1 },
+  
+  // 41-45 المزيد عن الجودة والتغيير الاستراتيجي
+  { n: 41, q: "من مبادئ الجودة الشاملة 'التركيز على العمليات' ويعني:", opts: ["إهمال المراقبة", "ضبط العمليات لضمان عدم وجود أخطاء في المنتجات", "تطبيق العقوبات فقط", "تقليل الإنتاج"], ans: 1 },
+  { n: 42, q: "من النقـلات المطلوبة في تحدّي الوضع الراهن: النقل من أوضاع ساكنة إلى أوضاع ....", opts: ["متعبة", "متحركة ومتجددة", "جامدة", "تقليدية"], ans: 1 },
+  { n: 43, q: "مهارة تحليل الواقع (SWOT) تشمل نقاط القوة، نقاط الضعف، الفرص و...", opts: ["التهديدات", "الأهداف", "الرؤية", "المخرجات"], ans: 0 },
+  { n: 44, q: "القائد الاستراتيجي في مجال المسؤولية المجتمعية يمارس مهارات:", opts: ["قيادة التغيير فقط", "تحليل المشكلات الاجتماعية فقط", "تطوير واقع المجتمع", "جميع ما ذُكر"], ans: 3 },
+  { n: 45, q: "من أنواع المسؤولية الاجتماعية (حسب المحاضرات):", opts: ["مسؤولية قانونية وأخلاقية وخيرية", "مسؤولية مالية فقط", "مسؤولية إنتاجية فقط", "مسؤولية ترويجية"], ans: 0 },
+  
+  // 46-50 استكمال (أنماط إدارية خاصة، بيئة الإبداع)
+  { n: 46, q: "القائد الخادم يشجع الإبداع عن طريق:", opts: ["خلق بيئة صديقة للإبداع، السماح بالتجريب، تقبل الأخطاء الناتجة عن التجريب، مكافأة المبدعين", "معاقبة كل خطأ", "إلغاء الابتكار", "التقيد الصارم بالروتين"], ans: 0 },
+  { n: 47, q: "من مستويات المشاركة المجتمعية للمؤسسة الخادمة:", opts: ["المستوى الصفري", "إعداد القرارات سراً ثم إعلام المجتمع بها (المستوى الأدنى)", "إلغاء المشاركة", "فصل المجتمع"], ans: 1 },
+  { n: 48, q: "من عقبات المشاركة المجتمعية الفعالة:", opts: ["الثقة الكاملة بين المؤسسة والمواطن", "الخوف من السلطة، عدم الثقة وضعف التأهيل", "توفر الإمكانات", "تشجيع المواطنين"], ans: 1 },
+  { n: 49, q: "المدير الذي يدرس كل حالة على انفراد ويقدم حلاً لها وفق الظروف يسمى قائداً:", opts: ["موقفياً", "بيروقراطياً", "متسلطاً", "تقليدياً"], ans: 0 },
+  { n: 50, q: "أي من العبارات تمثل جوهر 'إدارة التغيير' وفق ما ورد في المحاضرات؟", opts: ["التمسك بالوضع الحالي", "القوى البشرية المسؤولة عن تخطيط التغيير وتنفيذه وتقييمه باستخدام أساليب وأدوات مناسبة", "تجنب أي تطوير", "اتخاذ القرارات الفردية فقط"], ans: 1 }
+];
+
+// ================================================================
+// STATE
+// ================================================================
+let userAnswers = new Array(questions.length).fill(null);
+let currentMode = 'study'; // 'study' | 'quiz'
+const LETTERS = ['أ', 'ب', 'ج', 'د'];
+
+// ================================================================
+// RENDER
+// ================================================================
+function render() {
+  const container = document.getElementById('questionsContainer');
+  container.innerHTML = '';
+
+  questions.forEach((q, i) => {
+    const card = document.createElement('div');
+    card.className = 'question-card';
+    card.id = `card-${i}`;
+
+    const numBadge = `<span class="question-number">السؤال ${q.n}</span>`;
+    let optsHTML = '<ul class="options">';
+    q.opts.forEach((opt, j) => {
+      optsHTML += `
+        <li class="option" id="opt-${i}-${j}" onclick="selectOption(${i},${j})">
+          <span class="option-letter">${LETTERS[j]}</span>
+          <span>${opt}</span>
+        </li>`;
+    });
+    optsHTML += '</ul>';
+
+    const badge = `
+      <div class="answer-badge" id="badge-${i}">
+        <span id="badge-icon-${i}">✅</span>
+        <span id="badge-text-${i}"></span>
+      </div>`;
+    const showBtn = `<button class="show-answer-btn" id="showbtn-${i}" onclick="revealAnswer(${i})">🔍 أظهر الإجابة الصحيحة</button>`;
+
+    card.innerHTML = `
+      ${numBadge}
+      <div class="question-text">${q.q}</div>
+      ${optsHTML}
+      ${badge}
+      ${showBtn}
+    `;
+    container.appendChild(card);
+  });
+  updateProgress();
+  applyModeUI();
+}
+
+function selectOption(qIndex, optIndex) {
+  if (currentMode === 'study') {
+    clearHighlights(qIndex);
+    userAnswers[qIndex] = optIndex;
+    const isCorrect = optIndex === questions[qIndex].ans;
+    const clickedOpt = document.getElementById(`opt-${qIndex}-${optIndex}`);
+    if (isCorrect) {
+      clickedOpt.classList.add('correct');
+      showBadge(qIndex, true, `✅ إجابة صحيحة!`);
+    } else {
+      clickedOpt.classList.add('wrong');
+      document.getElementById(`opt-${qIndex}-${questions[qIndex].ans}`).classList.add('correct');
+      showBadge(qIndex, false, `❌ إجابة خاطئة. الصحيح: ${LETTERS[questions[qIndex].ans]}. ${questions[qIndex].opts[questions[qIndex].ans]}`);
+    }
+  } else {
+    clearHighlights(qIndex);
+    userAnswers[qIndex] = optIndex;
+    document.getElementById(`opt-${qIndex}-${optIndex}`).style.borderColor = '#1a237e';
+    document.getElementById(`opt-${qIndex}-${optIndex}`).style.background = '#e8eaf6';
+  }
+  updateProgress();
+}
+
+function clearHighlights(qIndex) {
+  questions[qIndex].opts.forEach((_, j) => {
+    const el = document.getElementById(`opt-${qIndex}-${j}`);
+    if (el) {
+      el.classList.remove('correct', 'wrong');
+      el.style.borderColor = '';
+      el.style.background = '';
+    }
+  });
+  const badge = document.getElementById(`badge-${qIndex}`);
+  if (badge) badge.classList.remove('show', 'correct-badge', 'wrong-badge', 'reveal-badge');
+}
+
+function revealAnswer(qIndex) {
+  clearHighlights(qIndex);
+  const correctOpt = document.getElementById(`opt-${qIndex}-${questions[qIndex].ans}`);
+  if (correctOpt) correctOpt.classList.add('correct');
+  const badge = document.getElementById(`badge-${qIndex}`);
+  badge.className = 'answer-badge show reveal-badge';
+  document.getElementById(`badge-icon-${qIndex}`).textContent = 'ℹ️';
+  document.getElementById(`badge-text-${qIndex}`).textContent =
+    `الإجابة الصحيحة: ${LETTERS[questions[qIndex].ans]}. ${questions[qIndex].opts[questions[qIndex].ans]}`;
+}
+
+function showBadge(qIndex, correct, text) {
+  const badge = document.getElementById(`badge-${qIndex}`);
+  if (!badge) return;
+  badge.className = correct ? 'answer-badge show correct-badge' : 'answer-badge show wrong-badge';
+  document.getElementById(`badge-icon-${qIndex}`).textContent = correct ? '✅' : '❌';
+  document.getElementById(`badge-text-${qIndex}`).textContent = text;
+}
+
+function showAllAnswers() {
+  questions.forEach((_, i) => revealAnswer(i));
+}
+
+function hideAllAnswers() {
+  questions.forEach((_, i) => {
+    clearHighlights(i);
+    if (userAnswers[i] !== null && currentMode !== 'study') {
+      const el = document.getElementById(`opt-${i}-${userAnswers[i]}`);
+      if (el) {
+        el.style.borderColor = '#1a237e';
+        el.style.background = '#e8eaf6';
+      }
+    }
+  });
+}
+
+function checkAll() {
+  let correct = 0;
+  questions.forEach((q, i) => {
+    clearHighlights(i);
+    if (userAnswers[i] !== null) {
+      const isCorrect = userAnswers[i] === q.ans;
+      if (isCorrect) {
+        document.getElementById(`opt-${i}-${userAnswers[i]}`).classList.add('correct');
+        showBadge(i, true, `✅ إجابة صحيحة!`);
+        correct++;
+      } else {
+        document.getElementById(`opt-${i}-${userAnswers[i]}`).classList.add('wrong');
+        document.getElementById(`opt-${i}-${q.ans}`).classList.add('correct');
+        showBadge(i, false, `❌ إجابة خاطئة. الصحيح: ${LETTERS[q.ans]}. ${q.opts[q.ans]}`);
+      }
+    } else {
+      document.getElementById(`opt-${i}-${q.ans}`).classList.add('correct');
+      showBadge(i, false, `🔍 لم تجب. الإجابة الصحيحة: ${LETTERS[q.ans]}. ${q.opts[q.ans]}`);
+    }
+  });
+  if (currentMode === 'quiz') showSummary(correct);
+}
+
+function showSummary(correct) {
+  const total = questions.length;
+  const pct = Math.round((correct / total) * 100);
+  document.getElementById('scoreNum').textContent = `${correct}/${total}`;
+  document.getElementById('scorePct').textContent = `${pct}%`;
+  let msg = '';
+  if (pct >= 90) msg = '🏆 ممتاز! أنت مستعد للامتحان.';
+  else if (pct >= 75) msg = '👍 جيد جداً، راجع بعض النقاط القليلة.';
+  else if (pct >= 60) msg = '📚 جيد، لكن يُنصح بمراجعة الأسئلة الخاطئة.';
+  else msg = '💪 تحتاج إلى مراجعة شاملة للمحاضرات. لا تيأس!';
+  document.getElementById('scoreMsg').textContent = msg;
+  document.getElementById('summary').style.display = 'block';
+  document.getElementById('summary').scrollIntoView({ behavior: 'smooth' });
+}
+
+function resetAll() {
+  userAnswers = new Array(questions.length).fill(null);
+  document.getElementById('summary').style.display = 'none';
+  render();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function setMode(mode) {
+  currentMode = mode;
+  document.getElementById('modeStudy').classList.toggle('active', mode === 'study');
+  document.getElementById('modeQuiz').classList.toggle('active', mode === 'quiz');
+  resetAll();
+}
+
+function applyModeUI() {
+  questions.forEach((_, i) => {
+    const btn = document.getElementById(`showbtn-${i}`);
+    if (btn) btn.style.display = currentMode === 'study' ? 'inline-block' : 'none';
+  });
+}
+
+function updateProgress() {
+  const answered = userAnswers.filter(a => a !== null).length;
+  const pct = (answered / questions.length) * 100;
+  document.getElementById('progressFill').style.width = pct + '%';
+  document.getElementById('progressText').textContent = `${answered} / ${questions.length} تم الإجابة عليها`;
+}
+
+render();
+</script>
+</body>
+</html>
